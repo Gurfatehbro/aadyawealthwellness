@@ -13,7 +13,7 @@ export const STORE_CONFIG = {
   legalName: 'New Aadya Wealth Wellness Pvt. Ltd.',
   tagline: 'Rooted in nature. Inspired by Ayurveda.',
   subTagline: 'Health Blossoms Here',
-  whatsappNumber: '', // <-- Paste your WhatsApp number here, e.g. '919876543210'
+  whatsappNumber: '917837158596',
   addressLine1: 'Shastri Nagar',
   addressLine2: 'Lakhimpur Kheri, Uttar Pradesh – 262701',
   country: 'India',
