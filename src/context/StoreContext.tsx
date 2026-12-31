@@ -17,6 +17,7 @@ interface StoreContextValue {
   menuOpen: boolean;
   selectedProduct: Product | null;
   toast: ToastState | null;
+  cartPulseTick: number;
   cartCount: number;
   cartTotals: {
     mrpTotal: number;
@@ -37,6 +38,7 @@ interface StoreContextValue {
   setWishlistOpen: (open: boolean) => void;
   setMenuOpen: (open: boolean) => void;
   setSelectedProduct: (product: Product | null) => void;
+  triggerCartPulse: () => void;
   showToast: (message: string, tone?: 'success' | 'info') => void;
 }
 
@@ -87,6 +89,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
+  const [cartPulseTick, setCartPulseTick] = useState(0);
+
+  const triggerCartPulse = useCallback(() => {
+    setCartPulseTick((n) => n + 1);
+  }, []);
 
   useEffect(() => {
     try {
@@ -238,6 +245,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     };
   }, [cart]);
 
+  useEffect(() => {
+    const base = 'Aadya Wealth Wellness — Rooted in Nature, Inspired by Ayurveda';
+    document.title = cartTotals.itemCount > 0 ? `(${cartTotals.itemCount}) ${base}` : base;
+  }, [cartTotals.itemCount]);
+
   const value: StoreContextValue = {
     cart,
     wishlist,
@@ -247,6 +259,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     menuOpen,
     selectedProduct,
     toast,
+    cartPulseTick,
     cartCount: cartTotals.itemCount,
     cartTotals,
     addToCart,
@@ -261,6 +274,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setWishlistOpen,
     setMenuOpen,
     setSelectedProduct,
+    triggerCartPulse,
     showToast,
   };
 

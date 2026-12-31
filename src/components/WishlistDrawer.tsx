@@ -1,6 +1,7 @@
 import { Heart, ShoppingCart, Trash2, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { getProductById } from '../data/products';
+import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 import { formatINR, formatPV } from '../utils/pricing';
 import { buildSingleProductMessage, openWhatsAppOrder } from '../utils/whatsapp';
 import { WhatsAppIcon } from './icons/WhatsAppIcon';
@@ -13,11 +14,14 @@ export function WishlistDrawer() {
     toggleWishlist,
     addToCart,
     setCartOpen,
+    triggerCartPulse,
     customer,
     showToast,
   } = useStore();
 
-  if (!wishlistOpen) return null;
+  const { shouldRender, isExiting } = useAnimatedPresence(wishlistOpen, 230);
+
+  if (!shouldRender) return null;
 
   const products = wishlist
     .map((id) => getProductById(id))
@@ -25,8 +29,9 @@ export function WishlistDrawer() {
 
   const moveToCart = (id: string) => {
     addToCart(id, 1);
+    triggerCartPulse();
     setWishlistOpen(false);
-    setCartOpen(true);
+    window.setTimeout(() => setCartOpen(true), 240);
   };
 
   return (
@@ -37,12 +42,14 @@ export function WishlistDrawer() {
       aria-labelledby="wishlist-drawer-title"
     >
       <div
-        className="backdrop-enter fixed inset-0 bg-forest-950/50 backdrop-blur-[2px]"
+        className={`${isExiting ? 'backdrop-exit' : 'backdrop-enter'} fixed inset-0 bg-forest-950/50 backdrop-blur-[2px]`}
         onClick={() => setWishlistOpen(false)}
         aria-hidden="true"
       />
 
-      <aside className="drawer-enter-right relative z-10 flex h-full w-full max-w-[420px] flex-col bg-white shadow-[-16px_0_48px_rgba(6,33,18,0.22)]">
+      <aside
+        className={`${isExiting ? 'drawer-exit-right' : 'drawer-enter-right'} relative z-10 flex h-full w-full max-w-[420px] flex-col bg-white shadow-[-16px_0_48px_rgba(6,33,18,0.22)]`}
+      >
         <div className="flex items-center justify-between border-b border-border-sage px-5 py-4">
           <div className="flex items-center gap-2.5">
             <Heart className="size-5 text-[#C0305B]" />
@@ -77,7 +84,7 @@ export function WishlistDrawer() {
             <button
               type="button"
               onClick={() => setWishlistOpen(false)}
-              className="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-forest-900 px-6 text-[14px] font-semibold text-white hover:bg-forest-800"
+              className="btn-sheen mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-forest-900 px-6 text-[14px] font-semibold text-white hover:bg-forest-800"
             >
               Explore Catalog
             </button>
@@ -119,7 +126,7 @@ export function WishlistDrawer() {
                       <button
                         type="button"
                         onClick={() => moveToCart(product.id)}
-                        className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-forest-900 px-2.5 text-[12px] font-semibold text-white hover:bg-forest-800"
+                        className="btn-sheen inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-forest-900 px-2.5 text-[12px] font-semibold text-white hover:bg-forest-800"
                       >
                         <ShoppingCart className="size-3.5" />
                         Add to Cart

@@ -2,7 +2,7 @@ import { Heart, Home, Menu, ShoppingCart, Store } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 
 export function MobileBottomNav() {
-  const { cartCount, wishlist, setCartOpen, setWishlistOpen, setMenuOpen } = useStore();
+  const { cartCount, cartPulseTick, wishlist, setCartOpen, setWishlistOpen, setMenuOpen } = useStore();
 
   return (
     <nav
@@ -27,15 +27,29 @@ export function MobileBottomNav() {
         </a>
 
         <button
+          key={cartPulseTick}
           type="button"
+          data-cart-target="mobile"
           onClick={() => setCartOpen(true)}
           aria-label={`Open cart (${cartCount} items)`}
-          className="relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-ink-600 transition-colors hover:text-forest-900"
+          className={`relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-ink-600 transition-colors hover:text-forest-900 ${
+            cartPulseTick > 0 ? 'cart-catch-pop' : ''
+          }`}
         >
           <span className="relative">
+            {cartPulseTick > 0 && (
+              <span
+                aria-hidden="true"
+                className="cart-arrival-ring pointer-events-none absolute -inset-1.5 rounded-full border-2 border-gold-500"
+              />
+            )}
             <ShoppingCart className="size-[19px] text-gold-700" strokeWidth={1.9} />
             {cartCount > 0 && (
-              <span className="absolute -right-2.5 -top-1.5 flex min-w-[16px] items-center justify-center rounded-full bg-forest-900 px-1 text-[9.5px] font-bold leading-[16px] text-white tabular-nums">
+              <span
+                className={`absolute -right-2.5 -top-1.5 flex min-w-[16px] items-center justify-center rounded-full bg-forest-900 px-1 text-[9.5px] font-bold leading-[16px] text-white tabular-nums ${
+                  cartPulseTick > 0 ? 'cart-badge-pop' : ''
+                }`}
+              >
                 {cartCount}
               </span>
             )}

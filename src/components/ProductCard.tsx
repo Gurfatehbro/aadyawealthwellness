@@ -1,7 +1,8 @@
 import { Check, Heart, Minus, Plus, Share2, ShoppingCart, Star } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import { useStore } from '../context/StoreContext';
 import type { Product } from '../types/product';
+import { flyProductToCart } from '../utils/flyToCart';
 import { formatINR, formatPV, getDiscountPercent } from '../utils/pricing';
 import { buildSingleProductMessage, copyToClipboard, openWhatsAppOrder } from '../utils/whatsapp';
 import { WhatsAppIcon } from './icons/WhatsAppIcon';
@@ -9,6 +10,8 @@ import { WhatsAppIcon } from './icons/WhatsAppIcon';
 interface ProductCardProps {
   product: Product;
 }
+
+const SPARK_ANGLES = [0, 60, 120, 180, 240, 300];
 
 export function ProductCard({ product }: ProductCardProps) {
   const {
@@ -19,10 +22,13 @@ export function ProductCard({ product }: ProductCardProps) {
     isWishlisted,
     customer,
     setSelectedProduct,
+    triggerCartPulse,
     showToast,
   } = useStore();
 
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const [justAdded, setJustAdded] = useState(false);
+  const [heartBurstId, setHeartBurstId] = useState(0);
 
   const qtyInCart = getCartQty(product.id);
   const saved = isWishlisted(product.id);
@@ -31,7 +37,29 @@ export function ProductCard({ product }: ProductCardProps) {
   const handleAdd = () => {
     addToCart(product.id, 1);
     setJustAdded(true);
+    flyProductToCart({
+      imageSrc: product.image,
+      sourceEl: imgRef.current,
+      onArrive: triggerCartPulse,
+    });
     window.setTimeout(() => setJustAdded(false), 1100);
+  };
+
+  const handleIncrement = () => {
+    updateCartQty(product.id, qtyInCart + 1);
+    flyProductToCart({
+      imageSrc: product.image,
+      sourceEl: imgRef.current,
+      onArrive: triggerCartPulse,
+    });
+  };
+
+  const handleWishlistClick = () => {
+    const willSave = !saved;
+    toggleWishlist(product.id);
+    if (willSave) {
+      setHeartBurstId((n) => n + 1);
+    }
   };
 
   const handleOrderNow = () => {
@@ -66,12 +94,13 @@ export function ProductCard({ product }: ProductCardProps) {
           className="block size-full overflow-hidden rounded-xl bg-white"
         >
           <img
+            ref={imgRef}
             src={product.image}
             alt={product.name}
             width={600}
             height={600}
             loading="lazy"
-            className="size-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+            className="size-full object-contain transition-transform duration-300 group-hover:scale-[1.035]"
           />
         </button>
 
@@ -83,7 +112,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
         <button
           type="button"
-          onClick={() => toggleWishlist(product.id)}
+          onClick={handleWishlistClick}
           aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
           aria-pressed={saved}
           className={`absolute right-2 top-2 inline-flex size-9 items-center justify-center rounded-full border bg-white shadow-[0_3px_10px_rgba(13,59,34,0.12)] transition-[transform,color,border-color] duration-150 active:scale-90 ${
@@ -92,7 +121,23 @@ export function ProductCard({ product }: ProductCardProps) {
               : 'border-border-sage text-ink-600 hover:border-forest-700/30 hover:text-forest-900'
           }`}
         >
-          <Heart className="size-[17px]" strokeWidth={1.9} fill={saved ? 'currentColor' : 'none'} />
+          {heartBurstId > 0 && (
+            <span key={heartBurstId} aria-hidden="true" className="pointer-events-none absolute inset-0">
+              {SPARK_ANGLES.map((angle) => (
+                <span
+                  key={angle}
+                  className="heart-spark"
+                  style={{ '--spark-angle': `${angle}deg` } as CSSProperties}
+                />
+              ))}
+            </span>
+          )}
+          <Heart
+            key={saved ? `saved-${heartBurstId}` : 'idle'}
+            className={`size-[17px] ${saved && heartBurstId > 0 ? 'heart-pop' : ''}`}
+            strokeWidth={1.9}
+            fill={saved ? 'currentColor' : 'none'}
+          />
         </button>
       </div>
 
@@ -158,7 +203,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
         <div className="mt-auto flex flex-col gap-2 pt-3">
           {qtyInCart > 0 ? (
-            <div className="flex h-10 items-center justify-between overflow-hidden rounded-xl border border-forest-900 bg-forest-50">
+            <div className="stepper-enter flex h-10 items-center justify-between overflow-hidden rounded-xl border border-forest-900 bg-forest-50">
               <button
                 type="button"
                 onClick={() => updateCartQty(product.id, qtyInCart - 1)}
@@ -172,7 +217,7 @@ export function ProductCard({ product }: ProductCardProps) {
               </span>
               <button
                 type="button"
-                onClick={() => updateCartQty(product.id, qtyInCart + 1)}
+                onClick={handleIncrement}
                 aria-label={`Increase quantity of ${product.name}`}
                 className="inline-flex h-full w-10 items-center justify-center text-forest-900 transition-colors hover:bg-forest-100 active:scale-95"
               >
@@ -183,7 +228,7 @@ export function ProductCard({ product }: ProductCardProps) {
             <button
               type="button"
               onClick={handleAdd}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-forest-900 px-3 text-[13px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-forest-800 active:scale-[0.98] sm:text-[13.5px]"
+              className="btn-sheen inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-forest-900 px-3 text-[13px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-forest-800 active:scale-[0.98] sm:text-[13.5px]"
             >
               {justAdded ? (
                 <>
@@ -202,7 +247,7 @@ export function ProductCard({ product }: ProductCardProps) {
           <button
             type="button"
             onClick={handleOrderNow}
-            className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-[#1E7E45]/35 bg-[#F2FAF5] px-3 text-[13px] font-semibold text-[#115E31] transition-[background-color,border-color,transform] duration-150 hover:border-[#1E7E45] hover:bg-[#E5F5EB] active:scale-[0.98] sm:text-[13.5px]"
+            className="btn-sheen inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-[#1E7E45]/35 bg-[#F2FAF5] px-3 text-[13px] font-semibold text-[#115E31] transition-[background-color,border-color,transform] duration-150 hover:border-[#1E7E45] hover:bg-[#E5F5EB] active:scale-[0.98] sm:text-[13.5px]"
           >
             <WhatsAppIcon className="size-[16px]" />
             Order Now

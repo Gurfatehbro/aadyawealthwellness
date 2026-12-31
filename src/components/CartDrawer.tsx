@@ -1,8 +1,9 @@
-import { ChevronDown, ChevronUp, Copy, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Copy, Eye, EyeOff, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { hasConfiguredWhatsApp } from '../config/store';
 import { useStore } from '../context/StoreContext';
 import { getProductById } from '../data/products';
+import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 import { formatINR, formatPV } from '../utils/pricing';
 import { buildCartOrderMessage, copyToClipboard, openWhatsAppOrder } from '../utils/whatsapp';
 import { WhatsAppIcon } from './icons/WhatsAppIcon';
@@ -21,7 +22,9 @@ export function CartDrawer() {
     showToast,
   } = useStore();
 
+  const { shouldRender, isExiting } = useAnimatedPresence(cartOpen, 230);
   const [showDetailsForm, setShowDetailsForm] = useState(false);
+  const [showMessagePreview, setShowMessagePreview] = useState(false);
 
   const lines = useMemo(
     () =>
@@ -34,21 +37,24 @@ export function CartDrawer() {
     [cart]
   );
 
-  if (!cartOpen) return null;
+  const previewMessage = useMemo(
+    () => (lines.length > 0 ? buildCartOrderMessage(lines, customer) : ''),
+    [lines, customer]
+  );
+
+  if (!shouldRender) return null;
 
   const isConfigured = hasConfiguredWhatsApp();
 
   const handleOrderCart = () => {
     if (lines.length === 0) return;
-    const message = buildCartOrderMessage(lines, customer);
-    openWhatsAppOrder(message);
+    openWhatsAppOrder(previewMessage);
     showToast('Cart order opened in WhatsApp', 'success');
   };
 
   const handleCopyMessage = async () => {
     if (lines.length === 0) return;
-    const message = buildCartOrderMessage(lines, customer);
-    const ok = await copyToClipboard(message);
+    const ok = await copyToClipboard(previewMessage);
     if (ok) showToast('Order summary copied to clipboard');
   };
 
@@ -60,12 +66,14 @@ export function CartDrawer() {
       aria-labelledby="cart-drawer-title"
     >
       <div
-        className="backdrop-enter fixed inset-0 bg-forest-950/50 backdrop-blur-[2px]"
+        className={`${isExiting ? 'backdrop-exit' : 'backdrop-enter'} fixed inset-0 bg-forest-950/50 backdrop-blur-[2px]`}
         onClick={() => setCartOpen(false)}
         aria-hidden="true"
       />
 
-      <aside className="drawer-enter-right relative z-10 flex h-full w-full max-w-[440px] flex-col bg-white shadow-[-16px_0_48px_rgba(6,33,18,0.22)]">
+      <aside
+        className={`${isExiting ? 'drawer-exit-right' : 'drawer-enter-right'} relative z-10 flex h-full w-full max-w-[440px] flex-col bg-white shadow-[-16px_0_48px_rgba(6,33,18,0.22)]`}
+      >
         <div className="flex items-center justify-between border-b border-border-sage px-5 py-4">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="size-5 text-forest-900" />
@@ -111,7 +119,7 @@ export function CartDrawer() {
             <button
               type="button"
               onClick={() => setCartOpen(false)}
-              className="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-forest-900 px-6 text-[14px] font-semibold text-white transition-colors hover:bg-forest-800"
+              className="btn-sheen mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-forest-900 px-6 text-[14px] font-semibold text-white transition-colors hover:bg-forest-800"
             >
               Browse Products
             </button>
@@ -184,7 +192,7 @@ export function CartDrawer() {
                 ))}
               </ul>
 
-              {/* Optional Customer Delivery Details for clean WhatsApp invoice */}
+              {/* Optional Customer Delivery Details */}
               <div className="mt-4 border-t border-border-sage pt-4">
                 <button
                   type="button"
@@ -201,80 +209,102 @@ export function CartDrawer() {
                   </span>
                 </button>
 
-                {showDetailsForm && (
-                  <div className="mt-3 flex flex-col gap-2.5">
-                    <div>
-                      <label htmlFor="cust-name" className="mb-1 block text-[12px] font-semibold text-ink-600">
-                        Full Name
-                      </label>
-                      <input
-                        id="cust-name"
-                        type="text"
-                        autoComplete="name"
-                        value={customer.name}
-                        onChange={(e) => updateCustomer({ name: e.target.value })}
-                        placeholder="Enter your name"
-                        className="h-10 w-full rounded-lg border border-border-sage px-3 text-[13.5px] text-ink-900 placeholder:text-ink-400 focus:border-forest-900"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="cust-phone" className="mb-1 block text-[12px] font-semibold text-ink-600">
-                        Mobile Number
-                      </label>
-                      <input
-                        id="cust-phone"
-                        type="tel"
-                        inputMode="tel"
-                        autoComplete="tel"
-                        value={customer.phone}
-                        onChange={(e) => updateCustomer({ phone: e.target.value })}
-                        placeholder="10-digit mobile number"
-                        className="h-10 w-full rounded-lg border border-border-sage px-3 text-[13.5px] text-ink-900 placeholder:text-ink-400 focus:border-forest-900"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="cust-address" className="mb-1 block text-[12px] font-semibold text-ink-600">
-                        Delivery Address
-                      </label>
-                      <textarea
-                        id="cust-address"
-                        rows={2}
-                        autoComplete="street-address"
-                        value={customer.address}
-                        onChange={(e) => updateCustomer({ address: e.target.value })}
-                        placeholder="House / street / landmark"
-                        className="w-full rounded-lg border border-border-sage px-3 py-2 text-[13.5px] text-ink-900 placeholder:text-ink-400 focus:border-forest-900"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="cust-city" className="mb-1 block text-[12px] font-semibold text-ink-600">
-                        City &amp; Pincode
-                      </label>
-                      <input
-                        id="cust-city"
-                        type="text"
-                        autoComplete="postal-code"
-                        value={customer.cityPincode}
-                        onChange={(e) => updateCustomer({ cityPincode: e.target.value })}
-                        placeholder="e.g. Lakhimpur Kheri, 262701"
-                        className="h-10 w-full rounded-lg border border-border-sage px-3 text-[13.5px] text-ink-900 placeholder:text-ink-400 focus:border-forest-900"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="cust-notes" className="mb-1 block text-[12px] font-semibold text-ink-600">
-                        Order Note
-                      </label>
-                      <input
-                        id="cust-notes"
-                        type="text"
-                        value={customer.notes}
-                        onChange={(e) => updateCustomer({ notes: e.target.value })}
-                        placeholder="Any preferred delivery time…"
-                        className="h-10 w-full rounded-lg border border-border-sage px-3 text-[13.5px] text-ink-900 placeholder:text-ink-400 focus:border-forest-900"
-                      />
+                <div className="accordion-panel" data-open={showDetailsForm}>
+                  <div className="accordion-inner">
+                    <div className="mt-3 flex flex-col gap-2.5 pb-1">
+                      <div>
+                        <label htmlFor="cust-name" className="mb-1 block text-[12px] font-semibold text-ink-600">
+                          Full Name
+                        </label>
+                        <input
+                          id="cust-name"
+                          type="text"
+                          autoComplete="name"
+                          value={customer.name}
+                          onChange={(e) => updateCustomer({ name: e.target.value })}
+                          placeholder="Enter your name"
+                          className="h-10 w-full rounded-lg border border-border-sage px-3 text-[13.5px] text-ink-900 placeholder:text-ink-400 focus:border-forest-900"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="cust-phone" className="mb-1 block text-[12px] font-semibold text-ink-600">
+                          Mobile Number
+                        </label>
+                        <input
+                          id="cust-phone"
+                          type="tel"
+                          inputMode="tel"
+                          autoComplete="tel"
+                          value={customer.phone}
+                          onChange={(e) => updateCustomer({ phone: e.target.value })}
+                          placeholder="10-digit mobile number"
+                          className="h-10 w-full rounded-lg border border-border-sage px-3 text-[13.5px] text-ink-900 placeholder:text-ink-400 focus:border-forest-900"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="cust-address" className="mb-1 block text-[12px] font-semibold text-ink-600">
+                          Delivery Address
+                        </label>
+                        <textarea
+                          id="cust-address"
+                          rows={2}
+                          autoComplete="street-address"
+                          value={customer.address}
+                          onChange={(e) => updateCustomer({ address: e.target.value })}
+                          placeholder="House / street / landmark"
+                          className="w-full rounded-lg border border-border-sage px-3 py-2 text-[13.5px] text-ink-900 placeholder:text-ink-400 focus:border-forest-900"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="cust-city" className="mb-1 block text-[12px] font-semibold text-ink-600">
+                          City &amp; Pincode
+                        </label>
+                        <input
+                          id="cust-city"
+                          type="text"
+                          autoComplete="postal-code"
+                          value={customer.cityPincode}
+                          onChange={(e) => updateCustomer({ cityPincode: e.target.value })}
+                          placeholder="e.g. Lakhimpur Kheri, 262701"
+                          className="h-10 w-full rounded-lg border border-border-sage px-3 text-[13.5px] text-ink-900 placeholder:text-ink-400 focus:border-forest-900"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="cust-notes" className="mb-1 block text-[12px] font-semibold text-ink-600">
+                          Order Note
+                        </label>
+                        <input
+                          id="cust-notes"
+                          type="text"
+                          value={customer.notes}
+                          onChange={(e) => updateCustomer({ notes: e.target.value })}
+                          placeholder="Any preferred delivery time…"
+                          className="h-10 w-full rounded-lg border border-border-sage px-3 text-[13.5px] text-ink-900 placeholder:text-ink-400 focus:border-forest-900"
+                        />
+                      </div>
                     </div>
                   </div>
-                )}
+                </div>
+              </div>
+
+              {/* Optional WhatsApp Message Preview */}
+              <div className="mt-2.5">
+                <button
+                  type="button"
+                  aria-expanded={showMessagePreview}
+                  onClick={() => setShowMessagePreview((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[12.5px] font-semibold text-ink-600 transition-colors hover:bg-forest-50 hover:text-forest-900"
+                >
+                  {showMessagePreview ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+                  {showMessagePreview ? 'Hide WhatsApp message preview' : 'Preview WhatsApp message'}
+                </button>
+                <div className="accordion-panel" data-open={showMessagePreview}>
+                  <div className="accordion-inner">
+                    <pre className="mt-2 whitespace-pre-wrap rounded-xl border border-border-sage bg-canvas p-3 font-sans text-[12px] leading-[1.55] text-ink-900">
+                      {previewMessage}
+                    </pre>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -305,7 +335,7 @@ export function CartDrawer() {
               <button
                 type="button"
                 onClick={handleOrderCart}
-                className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-forest-900 px-4 text-[15px] font-bold text-white transition-[background-color,transform] duration-150 hover:bg-forest-800 active:scale-[0.98]"
+                className="btn-sheen mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-forest-900 px-4 text-[15px] font-bold text-white transition-[background-color,transform] duration-150 hover:bg-forest-800 active:scale-[0.98]"
               >
                 <WhatsAppIcon className="size-[19px]" />
                 Order Cart on WhatsApp

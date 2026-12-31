@@ -30,6 +30,7 @@
   --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-move: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
 }
 
 html {
@@ -89,7 +90,6 @@ body {
   left: 0;
 }
 
-/* Focus rings — never bare outline: none */
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
@@ -104,7 +104,6 @@ a {
   touch-action: manipulation;
 }
 
-/* Hide scrollbars cleanly for horizontal pill rows */
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -139,11 +138,11 @@ a {
   }
 }
 
-/* Subtle hero load entrance */
+/* 1. Hero entrance + ambient botanical card float */
 @keyframes heroRise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -152,32 +151,215 @@ a {
 }
 
 .hero-enter {
-  animation: heroRise 520ms var(--ease-enter) both;
+  animation: heroRise 560ms var(--ease-expo) both;
 }
 
 .hero-enter-delay-1 {
-  animation-delay: 80ms;
+  animation-delay: 85ms;
 }
 
 .hero-enter-delay-2 {
-  animation-delay: 160ms;
+  animation-delay: 165ms;
 }
 
 .hero-enter-delay-3 {
-  animation-delay: 240ms;
+  animation-delay: 255ms;
 }
 
+@keyframes ambientFloatA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes ambientFloatB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 6px, 0);
+  }
+}
+
+.hero-float-a {
+  animation: ambientFloatA 5.8s ease-in-out infinite;
+}
+
+.hero-float-b {
+  animation: ambientFloatB 6.4s ease-in-out infinite;
+}
+
+.hero-float-group:hover .hero-float-a,
+.hero-float-group:hover .hero-float-b {
+  animation-play-state: paused;
+}
+
+/* 2. Scroll-triggered staggered reveals (runs once via IntersectionObserver) */
+.reveal-item {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition: opacity 520ms var(--ease-expo), transform 520ms var(--ease-expo);
+}
+
+.reveal-item.reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* 3. Cart catch-bounce + badge pop + arrival ripple ring */
+@keyframes cartCatchPop {
+  0% {
+    transform: scale(1);
+  }
+  32% {
+    transform: scale(1.16) rotate(-4deg);
+  }
+  62% {
+    transform: scale(0.95) rotate(2deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.cart-catch-pop {
+  animation: cartCatchPop 460ms var(--ease-enter);
+}
+
+@keyframes badgeSpringPop {
+  0% {
+    transform: scale(1);
+  }
+  38% {
+    transform: scale(1.42);
+  }
+  72% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.cart-badge-pop {
+  animation: badgeSpringPop 460ms var(--ease-enter);
+}
+
+@keyframes cartArrivalRing {
+  0% {
+    opacity: 0.72;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.52);
+  }
+}
+
+.cart-arrival-ring {
+  animation: cartArrivalRing 560ms var(--ease-enter) forwards;
+}
+
+/* 4. Wishlist heart pop + radial burst */
+@keyframes heartPop {
+  0% {
+    transform: scale(1);
+  }
+  32% {
+    transform: scale(1.36);
+  }
+  64% {
+    transform: scale(0.88);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.heart-pop {
+  animation: heartPop 380ms var(--ease-enter);
+}
+
+@keyframes burstSpark {
+  0% {
+    opacity: 0.95;
+    transform: rotate(var(--spark-angle)) translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--spark-angle)) translateY(-22px) scale(0.2);
+  }
+}
+
+.heart-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 999px;
+  background-color: #C0305B;
+  pointer-events: none;
+  animation: burstSpark 480ms var(--ease-enter) forwards;
+}
+
+/* 5. Subtle CTA light sheen sweep (GPU transform only) */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 52%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.24) 48%,
+    transparent 100%
+  );
+  transform: translate3d(-150%, 0, 0) skewX(-18deg);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-sheen:hover::before {
+    transition: transform 620ms var(--ease-enter);
+    transform: translate3d(260%, 0, 0) skewX(-18deg);
+  }
+}
+
+/* Paired drawer, backdrop & modal open / close animations */
 @keyframes drawerInRight {
   from {
-    transform: translateX(100%);
+    transform: translate3d(100%, 0, 0);
   }
   to {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes drawerOutRight {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(100%, 0, 0);
   }
 }
 
 .drawer-enter-right {
   animation: drawerInRight 320ms var(--ease-drawer) both;
+}
+
+.drawer-exit-right {
+  animation: drawerOutRight 230ms var(--ease-move) both;
 }
 
 @keyframes fadeInBackdrop {
@@ -189,18 +371,42 @@ a {
   }
 }
 
+@keyframes fadeOutBackdrop {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 .backdrop-enter {
   animation: fadeInBackdrop 220ms ease-out both;
+}
+
+.backdrop-exit {
+  animation: fadeOutBackdrop 210ms ease-in both;
 }
 
 @keyframes modalPop {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.97);
+    transform: translate3d(0, 12px, 0) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes modalOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.97);
   }
 }
 
@@ -208,14 +414,35 @@ a {
   animation: modalPop 260ms var(--ease-enter) both;
 }
 
+.modal-exit {
+  animation: modalOut 200ms var(--ease-move) both;
+}
+
+/* Smooth FAQ accordion reveal */
+.accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 280ms var(--ease-enter), opacity 220ms ease-out;
+}
+
+.accordion-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.accordion-inner {
+  overflow: hidden;
+}
+
 @keyframes toastRise {
   from {
     opacity: 0;
-    transform: translate(-50%, 10px);
+    transform: translate(-50%, 12px) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, 0);
+    transform: translate(-50%, 0) scale(1);
   }
 }
 
@@ -223,9 +450,32 @@ a {
   animation: toastRise 220ms var(--ease-enter) both;
 }
 
+@keyframes stepperIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.stepper-enter {
+  animation: stepperIn 200ms var(--ease-enter) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .hero-float-a,
+  .hero-float-b {
+    animation: none !important;
+  }
+  .reveal-item {
+    opacity: 1 !important;
+    transform: none !important;
   }
   *,
   *::before,

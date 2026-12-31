@@ -2,13 +2,14 @@ import { Heart, Search, ShoppingBag } from 'lucide-react';
 import { STORE_CONFIG } from '../config/store';
 import { useStore } from '../context/StoreContext';
 import { BrandMark } from './BrandMark';
+import { ScrollProgressBar } from './ScrollProgressBar';
 
 interface HeaderProps {
   onFocusSearch: () => void;
 }
 
 export function Header({ onFocusSearch }: HeaderProps) {
-  const { cartCount, wishlist, setCartOpen, setWishlistOpen } = useStore();
+  const { cartCount, cartPulseTick, wishlist, setCartOpen, setWishlistOpen } = useStore();
 
   return (
     <header className="sticky top-0 z-40 border-b border-border-sage/90 bg-white/95 backdrop-blur-md">
@@ -74,19 +75,35 @@ export function Header({ onFocusSearch }: HeaderProps) {
           </button>
 
           <button
+            key={cartPulseTick}
             type="button"
+            data-cart-target="desktop"
             onClick={() => setCartOpen(true)}
             aria-label={`Open cart (${cartCount} items)`}
-            className="relative inline-flex h-9 items-center gap-1.5 rounded-full bg-forest-900 px-3 text-[13px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-forest-800 active:scale-[0.98] sm:h-10 sm:gap-2 sm:px-4"
+            className={`relative inline-flex h-9 items-center gap-1.5 rounded-full bg-forest-900 px-3 text-[13px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-forest-800 active:scale-[0.98] sm:h-10 sm:gap-2 sm:px-4 ${
+              cartPulseTick > 0 ? 'cart-catch-pop' : ''
+            }`}
           >
+            {cartPulseTick > 0 && (
+              <span
+                aria-hidden="true"
+                className="cart-arrival-ring pointer-events-none absolute inset-0 rounded-full border-2 border-gold-500"
+              />
+            )}
             <ShoppingBag className="size-[16px] sm:size-[17px]" strokeWidth={1.9} />
             <span className="hidden sm:inline">Cart</span>
-            <span className="flex min-w-[19px] items-center justify-center rounded-full bg-gold-500 px-1 text-[10.5px] font-bold leading-[19px] text-forest-950 tabular-nums sm:min-w-[20px] sm:px-1.5 sm:text-[11px] sm:leading-[20px]">
+            <span
+              className={`flex min-w-[19px] items-center justify-center rounded-full bg-gold-500 px-1 text-[10.5px] font-bold leading-[19px] text-forest-950 tabular-nums sm:min-w-[20px] sm:px-1.5 sm:text-[11px] sm:leading-[20px] ${
+                cartPulseTick > 0 ? 'cart-badge-pop' : ''
+              }`}
+            >
               {cartCount}
             </span>
           </button>
         </div>
       </div>
+
+      <ScrollProgressBar />
     </header>
   );
 }

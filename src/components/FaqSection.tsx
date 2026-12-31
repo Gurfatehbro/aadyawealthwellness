@@ -1,5 +1,6 @@
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
+import { Reveal } from './Reveal';
 
 const FAQS = [
   {
@@ -30,42 +31,48 @@ export function FaqSection() {
   return (
     <section id="faq" className="scroll-mt-[72px] border-t border-border-sage bg-white py-16 sm:py-20">
       <div className="mx-auto max-w-[820px] px-4 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <h2 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-semibold tracking-[-0.015em] text-forest-900">
-            Ordering &amp; Product Help
-          </h2>
-          <p className="mx-auto mt-2.5 max-w-[50ch] text-[15px] text-ink-600">
-            Quick answers about direct WhatsApp checkout, pricing, and delivery confirmation.
-          </p>
-        </div>
+        <Reveal>
+          <div className="text-center">
+            <h2 className="font-display text-[clamp(1.75rem,3vw,2.35rem)] font-semibold tracking-[-0.015em] text-forest-900">
+              Ordering &amp; Product Help
+            </h2>
+            <p className="mx-auto mt-2.5 max-w-[50ch] text-[15px] text-ink-600">
+              Quick answers about direct WhatsApp checkout, pricing, and delivery confirmation.
+            </p>
+          </div>
+        </Reveal>
 
-        <div className="mt-9 divide-y divide-border-sage border-y border-border-sage">
-          {FAQS.map((item, idx) => {
-            const isOpen = openIndex === idx;
-            return (
-              <div key={item.q}>
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpenIndex(isOpen ? null : idx)}
-                  className="flex w-full items-center justify-between gap-4 py-5 text-left text-[15.5px] font-semibold text-ink-900 transition-colors hover:text-forest-900"
-                >
-                  <span>{item.q}</span>
-                  <ChevronDown
-                    className={`size-5 shrink-0 text-forest-900 transition-transform duration-200 ${
-                      isOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-                {isOpen && (
-                  <p className="pb-5 pr-8 text-[14.5px] leading-[1.7] text-ink-600">
-                    {item.a}
-                  </p>
-                )}
-              </div>
-            );
-          })}
-        </div>
+        <Reveal delayMs={80}>
+          <div className="mt-9 divide-y divide-border-sage border-y border-border-sage">
+            {FAQS.map((item, idx) => {
+              const isOpen = openIndex === idx;
+              return (
+                <div key={item.q}>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenIndex(isOpen ? null : idx)}
+                    className="flex w-full items-center justify-between gap-4 py-5 text-left text-[15.5px] font-semibold text-ink-900 transition-colors hover:text-forest-900"
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown
+                      className={`size-5 shrink-0 text-forest-900 transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  <div className="accordion-panel" data-open={isOpen}>
+                    <div className="accordion-inner">
+                      <p className="pb-5 pr-8 text-[14.5px] leading-[1.7] text-ink-600">
+                        {item.a}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Reveal>
       </div>
     </section>
   );

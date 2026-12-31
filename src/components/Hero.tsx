@@ -6,7 +6,8 @@ import { formatINR } from '../utils/pricing';
 import { openWhatsAppOrder } from '../utils/whatsapp';
 import { WhatsAppIcon } from './icons/WhatsAppIcon';
 
-const HERO_IDS = ['diabowell-caps', 'seven-stem-cell', 'livowell-syrup', '18-herbs-hair-oil'] as const;
+// Four spotless studio-clean packaging photos with zero corner patch artifacts
+const HERO_IDS = ['seven-stem-cell', 'dermiwell-syrup', 'gynowell-tonic', 'punarnava-juice'] as const;
 
 export function Hero() {
   const { setSelectedProduct, showToast } = useStore();
@@ -55,7 +56,7 @@ export function Hero() {
             <div className="hero-enter hero-enter-delay-2 mt-8 flex w-full flex-wrap items-center gap-3.5 sm:w-auto">
               <a
                 href="#catalog"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-forest-900 px-6 text-[15px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-forest-800 active:translate-y-px"
+                className="btn-sheen inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-forest-900 px-6 text-[15px] font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-forest-800 active:translate-y-px"
               >
                 Shop All 19 Products
                 <ArrowDownRight className="size-4" strokeWidth={2} />
@@ -64,7 +65,7 @@ export function Hero() {
               <button
                 type="button"
                 onClick={handleQuickInquiry}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-forest-900/25 bg-white px-5 text-[15px] font-semibold text-forest-900 transition-[background-color,border-color,transform] duration-150 hover:border-forest-900/45 hover:bg-forest-50 active:translate-y-px"
+                className="btn-sheen inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-forest-900/25 bg-white px-5 text-[15px] font-semibold text-forest-900 transition-[background-color,border-color,transform] duration-150 hover:border-forest-900/45 hover:bg-forest-50 active:translate-y-px"
               >
                 <WhatsAppIcon className="size-[18px] text-forest-700" />
                 Order on WhatsApp
@@ -72,41 +73,45 @@ export function Hero() {
             </div>
           </div>
 
-          <div className="hero-enter hero-enter-delay-2 lg:col-span-6">
+          <div className="hero-enter hero-enter-delay-2 hero-float-group lg:col-span-6">
             <div className="grid grid-cols-2 gap-3.5 sm:gap-5">
               {featured.map((product, index) => {
                 if (!product) return null;
                 return (
-                  <button
+                  <div
                     key={product.id}
-                    type="button"
-                    onClick={() => setSelectedProduct(product)}
-                    className={`group flex flex-col overflow-hidden rounded-2xl border border-border-sage bg-white p-2.5 text-left transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-forest-700/35 hover:shadow-[0_14px_30px_-18px_rgba(13,59,34,0.28)] sm:p-3.5 ${
-                      index % 2 === 1 ? 'sm:translate-y-4' : ''
-                    }`}
+                    className={`${index % 2 === 1 ? 'sm:translate-y-4' : ''}`}
                   >
-                    <div className="mx-auto aspect-square w-full max-w-[215px] overflow-hidden rounded-xl bg-white">
-                      <img
-                        src={product.image}
-                        alt={product.name}
-                        width={600}
-                        height={600}
-                        className="size-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
-                      />
-                    </div>
-                    <div className="mt-3 flex items-baseline justify-between gap-2">
-                      <span className="truncate text-[13px] font-bold text-ink-900 sm:text-[14px]">
-                        {product.name}
-                      </span>
-                      <span className="shrink-0 text-[13px] font-extrabold text-forest-900 tabular-nums sm:text-[14px]">
-                        {formatINR(product.dp)}
-                      </span>
-                    </div>
-                    <div className="mt-1 flex items-center justify-between text-[11px] font-medium text-ink-600 tabular-nums">
-                      <span>{product.packSize}</span>
-                      <span className="text-gold-700">PV: {product.pv.toFixed(2)}</span>
-                    </div>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedProduct(product)}
+                      className={`group flex w-full flex-col overflow-hidden rounded-2xl border border-border-sage bg-white p-2.5 text-left transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-1 hover:border-forest-700/35 hover:shadow-[0_16px_32px_-18px_rgba(13,59,34,0.3)] sm:p-3.5 ${
+                        index % 2 === 0 ? 'hero-float-a' : 'hero-float-b'
+                      }`}
+                    >
+                      <div className="mx-auto aspect-square w-full max-w-[215px] overflow-hidden rounded-xl bg-white">
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          width={600}
+                          height={600}
+                          className="size-full object-contain transition-transform duration-300 group-hover:scale-[1.045]"
+                        />
+                      </div>
+                      <div className="mt-3 flex items-baseline justify-between gap-2">
+                        <span className="truncate text-[13px] font-bold text-ink-900 sm:text-[14px]">
+                          {product.name}
+                        </span>
+                        <span className="shrink-0 text-[13px] font-extrabold text-forest-900 tabular-nums sm:text-[14px]">
+                          {formatINR(product.dp)}
+                        </span>
+                      </div>
+                      <div className="mt-1 flex items-center justify-between text-[11px] font-medium text-ink-600 tabular-nums">
+                        <span>{product.packSize}</span>
+                        <span className="text-gold-700">PV: {product.pv.toFixed(2)}</span>
+                      </div>
+                    </button>
+                  </div>
                 );
               })}
             </div>

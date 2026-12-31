@@ -2,6 +2,7 @@ import { X } from 'lucide-react';
 import { STORE_CONFIG } from '../config/store';
 import { useStore } from '../context/StoreContext';
 import { CATEGORIES } from '../data/products';
+import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 import type { ProductCategory } from '../types/product';
 import { BrandMark } from './BrandMark';
 
@@ -11,23 +12,28 @@ interface MenuDrawerProps {
 
 export function MenuDrawer({ onSelectCategory }: MenuDrawerProps) {
   const { menuOpen, setMenuOpen } = useStore();
+  const { shouldRender, isExiting } = useAnimatedPresence(menuOpen, 230);
 
-  if (!menuOpen) return null;
+  if (!shouldRender) return null;
 
   const jumpToCategory = (cat: ProductCategory) => {
     onSelectCategory(cat);
     setMenuOpen(false);
-    document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+    window.setTimeout(() => {
+      document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+    }, 120);
   };
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Navigation menu">
       <div
-        className="backdrop-enter fixed inset-0 bg-forest-950/50 backdrop-blur-[2px]"
+        className={`${isExiting ? 'backdrop-exit' : 'backdrop-enter'} fixed inset-0 bg-forest-950/50 backdrop-blur-[2px]`}
         onClick={() => setMenuOpen(false)}
         aria-hidden="true"
       />
-      <aside className="drawer-enter-right relative z-10 flex h-full w-full max-w-[320px] flex-col bg-white shadow-[-12px_0_40px_rgba(6,33,18,0.2)]">
+      <aside
+        className={`${isExiting ? 'drawer-exit-right' : 'drawer-enter-right'} relative z-10 flex h-full w-full max-w-[320px] flex-col bg-white shadow-[-12px_0_40px_rgba(6,33,18,0.2)]`}
+      >
         <div className="flex items-center justify-between border-b border-border-sage px-5 py-4">
           <div className="flex items-center gap-2.5">
             <BrandMark className="size-8" />

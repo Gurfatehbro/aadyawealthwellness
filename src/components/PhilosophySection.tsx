@@ -1,6 +1,7 @@
 import { CheckCircle2, Leaf, MapPin, ShoppingBag } from 'lucide-react';
 import { STORE_CONFIG } from '../config/store';
 import { WhatsAppIcon } from './icons/WhatsAppIcon';
+import { Reveal } from './Reveal';
 
 const STEPS = [
   {
@@ -34,7 +35,7 @@ export function PhilosophySection() {
     >
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-14">
-          <div className="lg:col-span-5">
+          <Reveal className="lg:col-span-5">
             <h2 className="font-display text-[clamp(1.9rem,3.4vw,2.9rem)] font-semibold leading-[1.12] tracking-[-0.02em] text-forest-900">
               Rooted in nature. Inspired by Ayurveda.
             </h2>
@@ -59,9 +60,9 @@ export function PhilosophySection() {
                 </span>
               </div>
             </div>
-          </div>
+          </Reveal>
 
-          <div className="lg:col-span-7">
+          <Reveal delayMs={100} className="lg:col-span-7">
             <div className="divide-y divide-gold-200 rounded-2xl border border-gold-200 bg-white/95 px-6 sm:px-8">
               {STEPS.map(({ step, icon: Icon, title, description }) => (
                 <div key={step} className="flex gap-5 py-7">
@@ -82,7 +83,7 @@ export function PhilosophySection() {
                 </div>
               ))}
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>
